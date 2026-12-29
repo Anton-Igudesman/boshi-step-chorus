@@ -12,7 +12,7 @@ cmake_minimum_required(VERSION 3.25)
 # `project()` command. `project()` sets up some helpful variables that describe source/binary
 # directories, and the current project version. This is a standard CMake command.
 
-project(boshi-step-chorus VERSION 0.0.1)
+project(boshi-step-chorus VERSION 0.0.1) # project name and version
 
 # If you've installed JUCE somehow (via a package manager, or directly using the CMake install
 # target), you'll need to tell this project that it depends on the installed copy of JUCE. If you've
@@ -41,9 +41,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     )
 endif()
 
-set(CHORUS_PLUGIN_NAME "BoshiStepChorus")       # Commented out settings have defaults in CMake
-juce_add_plugin(
-    BoshiStepChorus
+set(CHORUS_PLUGIN_NAME "ChorusStepPlugin")      # plugin name
+juce_add_plugin(                                # Commented out settings use JUCE defaults
+    BoshiStepChorus                             # target name
     # VERSION ...                               # Currently defined in project settings above
     # ICON_BIG ...                              # ICON_* arguments specify a path to an image file to use as an icon for the Standalone
     # ICON_SMALL ...
@@ -82,11 +82,19 @@ juce_add_plugin(
 # first argument, then a visibility parameter for the sources which should normally be PRIVATE.
 # Finally, we supply a list of source files that will be built into the target. This is a standard
 # CMake command.
-
-target_sources(BoshiStepChorus
+target_sources(
+    BoshiStepChorus
     PRIVATE
-        PluginEditor.cpp
-        PluginProcessor.cpp)
+        source/PluginEditor.cpp
+        source/PluginProcessor.cpp
+)
+
+# Add location of headers
+target_include_directories(
+    BoshiStepChorus 
+    PRIVATE 
+    include
+)
 
 # `target_compile_definitions` adds some preprocessor definitions to our target. In a Projucer
 # project, these might be passed in the 'Preprocessor Definitions' field. JUCE modules also make use
