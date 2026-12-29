@@ -1,0 +1,48 @@
+# macOS system metadata
+.DS_Store
+
+# Windows system metadata
+Thumbs.db
+Desktop.ini
+
+# Binaries and intermediate files
+*.obj
+*.o
+*.lib
+*.a
+*.dll
+*.dylib
+*.so
+*.exe
+*.pdb
+*.vst3
+*.component
+*.app
+*.dSYM
+
+# User level Cmake presets not tracked
+CMakeUserPresets.json
+
+# Visual Studio local files
+.vs
+
+# CMake build directories
+*build/
+cmake-build-*/
+
+# Python Tools for Visual Studio (PTVS)
+__pycache__/
+*.pyc
+
+# VS Code files for working on multiple tools
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
+
+# History files
+.localhistory/
+.vshistory/
+.history/
