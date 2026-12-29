@@ -1,5 +1,3 @@
-# Example Audio Plugin CMakeLists.txt
-
 # To get started on a new plugin, copy this entire folder (containing this file and C++ sources) to
 # a convenient location, and then start making modifications.
 
@@ -8,7 +6,7 @@
 # CMake's behaviour is compatible with the named version. This is a standard CMake command, so more
 # information can be found in the CMake docs.
 
-cmake_minimum_required(VERSION 3.22)
+cmake_minimum_required(VERSION 3.25)
 
 # The top-level CMakeLists.txt file for a project must contain a literal, direct call to the
 # `project()` command. `project()` sets up some helpful variables that describe source/binary
@@ -23,7 +21,7 @@ project(boshi-step-chorus VERSION 0.0.1)
 
 # find_package(JUCE CONFIG REQUIRED)        # If you've installed JUCE to your system
 # or
-# add_subdirectory(JUCE)                    # If you've put JUCE in a subdirectory called JUCE
+add_subdirectory(JUCE)                    # If you've put JUCE in a subdirectory called JUCE
 
 # If you are building a VST2, CMake needs to be told where to find the SDK on your
 # system. This setup should be done before calling `juce_add_plugin`.
@@ -36,25 +34,42 @@ project(boshi-step-chorus VERSION 0.0.1)
 # the formats specified by the FORMATS arguments. This function accepts many optional arguments.
 # Check the readme at `docs/CMake API.md` in the JUCE repo for the full list.
 
-juce_add_plugin(BoshiStepChorus
-    # VERSION ...                               # Set this if the plugin version is different to the project version
+# Set VST3 copy dir for Windows builds
+if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
+    set_directory_properties(PROPERTIES 
+        JUCE_VST3_COPY_DIR "$ENV{LOCALAPPDATA}/Programs/Common/VST3"
+    )
+endif()
+
+set(CHORUS_PLUGIN_NAME "BoshiStepChorus")       # Commented out settings have defaults in CMake
+juce_add_plugin(
+    BoshiStepChorus
+    # VERSION ...                               # Currently defined in project settings above
     # ICON_BIG ...                              # ICON_* arguments specify a path to an image file to use as an icon for the Standalone
     # ICON_SMALL ...
-    # COMPANY_NAME ...                          # Specify the name of the plugin's author
+    COMPANY_NAME                                # Specify the name of the plugin's author
+        "BoshiAudio"
     # IS_SYNTH TRUE/FALSE                       # Is this a synth or an effect?
     # NEEDS_MIDI_INPUT TRUE/FALSE               # Does the plugin need midi input?
     # NEEDS_MIDI_OUTPUT TRUE/FALSE              # Does the plugin need midi output?
     # IS_MIDI_EFFECT TRUE/FALSE                 # Is this plugin a MIDI effect?
     # EDITOR_WANTS_KEYBOARD_FOCUS TRUE/FALSE    # Does the editor need keyboard focus?
-    # COPY_PLUGIN_AFTER_BUILD TRUE/FALSE        # Should the plugin be installed to a default location after building?
-    PLUGIN_MANUFACTURER_CODE Juce               # A four-character manufacturer id with at least one upper-case character
-    PLUGIN_CODE Dem0                            # A unique four-character plugin id with exactly one upper-case character
-                                                # GarageBand 10.3 requires the first letter to be upper-case, and the remaining letters to be lower-case
-    FORMATS AU VST3 Standalone                  # The formats to build. Other valid formats are: AAX Unity VST AU AUv3
-    PRODUCT_NAME "Audio Plugin Example"         # The name of the final executable, which can differ from the target name
-    NEEDS_WEB_BROWSER FALSE                     # Set to TRUE if you need to use webviews
-    NEEDS_CURL FALSE)                           # Set to TRUE if you need to use curl
-
+    COPY_PLUGIN_AFTER_BUILD                     # Should the plugin be installed to a default location after building?
+        TRUE 
+    PLUGIN_MANUFACTURER_CODE                    # A four-character manufacturer id with at least one upper-case character
+        Bosh               
+    PLUGIN_CODE                                 # A unique four-character plugin id with exactly one upper-case character
+        Step
+                                                
+    FORMATS                                     # The formats to build. Other valid formats are: AAX Unity VST AU AUv3
+        AU 
+        VST3 
+        Standalone
+    PRODUCT_NAME                                # The name of the final executable, which can differ from the target name
+        "${CHORUS_PLUGIN_NAME}"
+    # NEEDS_WEB_BROWSER FALSE                   # Set to TRUE if you need to use webviews
+    # NEEDS_CURL FALSE                          # Set to TRUE if you need to use curl
+)
 # `juce_generate_juce_header` will create a JuceHeader.h for a given target, which will be generated
 # into your build tree. This should be included with `#include <JuceHeader.h>`. The include path for
 # this header will be automatically added to the target. The main function of the JuceHeader is to
@@ -68,7 +83,7 @@ juce_add_plugin(BoshiStepChorus
 # Finally, we supply a list of source files that will be built into the target. This is a standard
 # CMake command.
 
-target_sources(AudioPluginExample
+target_sources(BoshiStepChorus
     PRIVATE
         PluginEditor.cpp
         PluginProcessor.cpp)
@@ -80,7 +95,7 @@ target_sources(AudioPluginExample
 # definitions will be visible both to your code, and also the JUCE module code, so for new
 # definitions, pick unique names that are unlikely to collide! This is a standard CMake command.
 
-target_compile_definitions(AudioPluginExample
+target_compile_definitions(BoshiStepChorus
     PUBLIC
         # JUCE_WEB_BROWSER and JUCE_USE_CURL would be on by default, but you might not need them.
         JUCE_WEB_BROWSER=0  # If you remove this, add `NEEDS_WEB_BROWSER TRUE` to the `juce_add_plugin` call
@@ -102,7 +117,7 @@ target_compile_definitions(AudioPluginExample
 # linked automatically. If we'd generated a binary data target above, we would need to link to it
 # here too. This is a standard CMake command.
 
-target_link_libraries(AudioPluginExample
+target_link_libraries(BoshiStepChorus
     PRIVATE
         # AudioPluginData           # If we'd created a binary data target, we'd link to it here
         juce::juce_audio_utils
